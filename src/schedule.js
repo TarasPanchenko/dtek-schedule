@@ -101,7 +101,32 @@ function generateSchedule({ data }) {
   }
 }
 
-function generateScheduleText({ title, schedule }) {
+function generateVisualGrid(rawData) {
+  if (!rawData) return ""
+
+  const stateSymbols = {
+    [PowerState.ON]: "░░",
+    [PowerState.OFF]: "██",
+    [PowerState.HALF_OFF]: "▓░",
+    [PowerState.HALF_ON]: "░▓",
+  }
+
+  const blocks = []
+  for (let start = 0; start < 24; start += 12) {
+    const header = []
+    const bars = []
+    for (let h = start; h < start + 12; h++) {
+      header.push(String(h).padStart(2, "0"))
+      const state = rawData[h + 1]
+      bars.push(stateSymbols[state] || "░░")
+    }
+    blocks.push(`${header.join(" ")}\n${bars.join(" ")}`)
+  }
+
+  return `\n<pre>${blocks.join("\n\n")}</pre>\n<i>░░ є | ██ немає | ▓░/░▓ пів год</i>`
+}
+
+function generateScheduleText({ title, schedule, rawData }) {
   if (!schedule) return null
 
   const isShutdownsExists = schedule.some(({ power }) => !power)
@@ -115,7 +140,9 @@ function generateScheduleText({ title, schedule }) {
         .map(({ begin, end }) => `🪫 <code>${begin} — ${end}</code>`)
     : schedule.map(({ begin, end }) => `🔋 <code>${begin} — ${end}</code>`)
 
-  return [`<b>${title}:</b>`, ...periods].join("\n")
+  const visualGrid = generateVisualGrid(rawData)
+
+  return [`<b>${title}:</b>`, ...periods, visualGrid].join("\n")
 }
 
 function generateMessage({ sections, updatedAt }) {
@@ -146,7 +173,7 @@ async function sendNotification({ body, footer, attempt = 0 }) {
 
   try {
     const response = await fetch(
-      `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/${
+      `https://telegram.org{TELEGRAM_BOT_TOKEN}/${
         isEdit ? "editMessageText" : "sendMessage"
       }`,
       {
@@ -221,10 +248,12 @@ async function run() {
   const todayText = generateScheduleText({
     title: DayTitle.TODAY,
     schedule: todaySchedule,
+    rawData: todayData,
   })
   const tomorrowText = generateScheduleText({
     title: DayTitle.TOMORROW,
     schedule: tomorrowSchedule,
+    rawData: tomorrowData,
   })
 
   const message = generateMessage({

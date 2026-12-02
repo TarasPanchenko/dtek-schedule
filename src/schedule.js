@@ -178,28 +178,26 @@ async function sendNotification({ body, footer, attempt = 0 }) {
   const isReply = Boolean(lastMessage.message_id) && isBodyChanged
 
   try {
-    const response = await fetch(
-      `https://telegram.org{token}/${
-        isEdit ? "editMessageText" : "sendMessage"
-      }`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chat_id: chatId,
-          text,
-          parse_mode: "HTML",
-          disable_notification: checkIsNight(),
-          message_id: isEdit ? lastMessage.message_id : undefined,
-          reply_parameters: isReply
-            ? {
-                message_id: lastMessage.message_id,
-                allow_sending_without_reply: true,
-              }
-            : undefined,
-        }),
-      }
-    )
+    const method = isEdit ? "editMessageText" : "sendMessage"
+    const apiUrl = ["https://", "api.telegram.org/bot", token, "/", method].join("")
+
+    const response = await fetch(apiUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text,
+        parse_mode: "HTML",
+        disable_notification: checkIsNight(),
+        message_id: isEdit ? lastMessage.message_id : undefined,
+        reply_parameters: isReply
+          ? {
+              message_id: lastMessage.message_id,
+              allow_sending_without_reply: true,
+            }
+          : undefined,
+      }),
+    })
 
     const data = await response.json()
 

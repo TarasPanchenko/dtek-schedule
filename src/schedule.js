@@ -1,3 +1,6 @@
+import dns from "node:dns"
+dns.setDefaultResultOrder("ipv4first")
+
 import { chromium } from "playwright"
 
 import {
@@ -213,7 +216,10 @@ async function sendNotification({ body, footer, attempt = 0 }) {
 
     console.log("🟢 Notification sent.")
   } catch (error) {
-    console.error(`❌ Sending notification failed: ${error.message}.`)
+    console.error(
+      `❌ Sending notification failed: ${error.message}.`,
+      error.cause || ""
+    )
 
     if (attempt < RETRIES_MAX_COUNT) {
       console.log("🌀 Try sending notification again...")

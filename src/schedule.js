@@ -159,8 +159,11 @@ function generateMessage({ sections, updatedAt }) {
 }
 
 async function sendNotification({ body, footer, attempt = 0 }) {
-  if (!TELEGRAM_BOT_TOKEN) throw Error("❌ Missing telegram bot token.")
-  if (!TELEGRAM_CHAT_ID) throw Error("❌ Missing telegram chat id.")
+  const token = TELEGRAM_BOT_TOKEN?.trim()
+  const chatId = TELEGRAM_CHAT_ID?.trim()
+
+  if (!token) throw Error("❌ Missing telegram bot token.")
+  if (!chatId) throw Error("❌ Missing telegram chat id.")
 
   console.log("🌀 Sending notification...")
 
@@ -173,14 +176,14 @@ async function sendNotification({ body, footer, attempt = 0 }) {
 
   try {
     const response = await fetch(
-      `https://telegram.org{TELEGRAM_BOT_TOKEN}/${
+      `https://telegram.org{token}/${
         isEdit ? "editMessageText" : "sendMessage"
       }`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          chat_id: TELEGRAM_CHAT_ID,
+          chat_id: chatId,
           text,
           parse_mode: "HTML",
           disable_notification: checkIsNight(),

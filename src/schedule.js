@@ -146,7 +146,8 @@ async function run() {
 
   const dateLabel = new Date(Number(today) * 1000).toLocaleDateString("uk-UA", { timeZone: "Europe/Kyiv" })
   const body = generateScheduleText({ title: DayTitle.TODAY, schedule: todaySchedule })
-  const footer = [`📢 <i>${data.update}</i>`, `🤖 <i>${getCurrentTime()}</i>`].join("\n")
+  const timeOnly = getCurrentTime().split(" ")[1]
+  const footer = `<i>Оновлено ${timeOnly}</i>`
   const imageBuffer = await renderDtekOneRowImage({ todayData, dateLabel })
 
   await sendNotification({ body, footer, imageBuffer })

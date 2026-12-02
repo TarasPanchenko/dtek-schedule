@@ -85,7 +85,8 @@ async function sendNotification({ body, footer, imageBuffer, attempt = 0 }) {
   const caption = [body, footer].join("\n\n")
 
   const lastMessage = loadLastMessage() || {}
-  const isBodyChanged = lastMessage.body !== body
+  const isManualRun = process.env.GITHUB_EVENT_NAME === "workflow_dispatch"
+  const isBodyChanged = lastMessage.body !== body || isManualRun
   const isEdit = Boolean(lastMessage.message_id) && !isBodyChanged
   const isReply = Boolean(lastMessage.message_id) && isBodyChanged
 

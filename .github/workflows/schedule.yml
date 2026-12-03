@@ -2,7 +2,7 @@ name: Run power outages schedule generator
 
 on:
   schedule:
-    - cron: "0 * * * *"
+    - cron: "13 0,3,6,9,12,15,18,21 * * *"
   workflow_dispatch:
   repository_dispatch:
     types: [check-schedule]

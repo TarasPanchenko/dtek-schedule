@@ -7,6 +7,7 @@ import {
   checkIsNight,
   createPeriod,
   getCurrentTime,
+  getNextDay,
   loadLastMessage,
   saveLastMessage,
   deleteLastMessage,
@@ -139,16 +140,36 @@ async function sendNotification({ body, footer, imageBuffer, attempt = 0 }) {
 async function run() {
   const data = await getShutdownsData()
   const { today } = data
-  const todayData = data.data?.[today]?.[GROUP]
-  const todaySchedule = generateSchedule({ data: todayData })
+  const tomorrow = getNextDay({ data, day: today })
 
-  if (!todaySchedule) return
+  const kyivHour = Number(
+    new Date().toLocaleString("en-US", { timeZone: "Europe/Kyiv", hour: "numeric", hour12: false })
+  )
 
-  const dateLabel = new Date(Number(today) * 1000).toLocaleDateString("uk-UA", { timeZone: "Europe/Kyiv" })
-  const body = generateScheduleText({ title: DayTitle.TODAY, schedule: todaySchedule })
+  const isAfter23 = kyivHour >= 23
+  const targetTimestamp = isAfter23 ? tomorrow : today
+  const targetData = data.data?.[targetTimestamp]?.[GROUP]
+  const targetSchedule = generateSchedule({ data: targetData })
+
+  if (!targetSchedule) {
+    console.log(isAfter23 ? "⏳ Графіка на завтра ще немає." : "🔋 Графіка на сьогодні немає.")
+    return
+  }
+
+  const dateLabel = new Date(Number(targetTimestamp) * 1000).toLocaleDateString("uk-UA", {
+    timeZone: "Europe/Kyiv",
+  })
+  const title = isAfter23 ? DayTitle.TOMORROW : DayTitle.TODAY
+  const cardHeading = isAfter23 ? "Графік відключень на завтра" : "Графік відключень на сьогодні"
+
+  const body = generateScheduleText({ title, schedule: targetSchedule })
   const timeOnly = getCurrentTime().split(" ")[1]
   const footer = `<i>Оновлено ${timeOnly}</i>`
-  const imageBuffer = await renderDtekOneRowImage({ todayData, dateLabel })
+  const imageBuffer = await renderDtekOneRowImage({
+    todayData: targetData,
+    dateLabel,
+    cardHeading,
+  })
 
   await sendNotification({ body, footer, imageBuffer })
 }

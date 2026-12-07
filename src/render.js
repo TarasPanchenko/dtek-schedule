@@ -1,7 +1,11 @@
 import { chromium } from "playwright"
 import { GROUP, PowerState } from "./constants.js"
 
-export async function renderDtekOneRowImage({ todayData, dateLabel }) {
+export async function renderDtekOneRowImage({
+  todayData,
+  dateLabel,
+  cardHeading = "Графік відключень на сьогодні",
+}) {
   console.log("🌀 Rendering 2-row schedule image...")
 
   const queueLabel = String(GROUP).replace(/^GPV/i, "")
@@ -113,7 +117,7 @@ export async function renderDtekOneRowImage({ todayData, dateLabel }) {
     }
   </style></head><body><div id="w">
     <div class="top">
-      <div class="t">Графік відключень на сьогодні (${dateLabel})</div>
+      <div class="t">${cardHeading} (${dateLabel})</div>
       <div class="b">Черга ${queueLabel}</div>
     </div>
     ${buildRowTable(0)}

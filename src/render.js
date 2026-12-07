@@ -85,16 +85,16 @@ export async function renderDtekOneRowImage({
       padding: 0;
     }
     .on {
-      background: #e8f5e9;
+      background: #ffffff;
     }
     .off {
       background: #455a64;
     }
     .half-on {
-      background: linear-gradient(90deg, #e8f5e9 50%, #455a64 50%);
+      background: linear-gradient(90deg, #ffffff 50%, #455a64 50%);
     }
     .half-off {
-      background: linear-gradient(90deg, #455a64 50%, #e8f5e9 50%);
+      background: linear-gradient(90deg, #455a64 50%, #ffffff 50%);
     }
     .leg {
       display: flex;
